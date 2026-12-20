@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="claude:search" content="เว็บจดหมายรับปริญญาสำหรับเพื่อนสองคน สไตล์ minimal ขาวเรียบ ใส่รหัสเพื่อเปิดซองจดหมาย มีแอนิเมชันเบาๆ และกลับไปใส่รหัสใหม่ได้">
+  <title>จดหมายถึงเพื่อน · เดโม่</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --ink: #161616;
+      --muted: #8a8a8a;
+      --line: #e6e6e6;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Sarabun", system-ui, sans-serif;
+      font-weight: 300;
+      line-height: 1.9;
+      display: flex;
+      justify-content: center;
+      padding: 48px 24px 64px;
+      overflow-x: hidden;
+    }
+    .wrap { width: 100%; max-width: 380px; }
+    .view { transition: opacity 0.5s ease, transform 0.5s ease; }
+    .hidden { display: none !important; }
+
+    /* ---------- Gate ---------- */
+    .eyebrow {
+      text-align: center;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 40px;
+      animation: fadeIn 0.9s ease both;
+    }
+    .envelope {
+      position: relative;
+      height: 160px;
+      border: 1px solid var(--ink);
+      perspective: 600px;
+      animation: fadeUp 0.9s ease 0.1s both;
+    }
+    .flap {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 50%;
+      display: block;
+      transform-origin: top center;
+      transition: transform 1s cubic-bezier(.6,0,.3,1);
+      z-index: 2;
+      overflow: visible;
+    }
+    .flap polygon {
+      fill: var(--bg);
+      stroke: var(--ink);
+      stroke-width: 1px;
+      vector-effect: non-scaling-stroke;
+    }
+    .envelope.opening .flap { transform: rotateX(180deg); }
+    .envelope::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top right, transparent 49.5%, var(--line) 50%, transparent 50.5%),
+                  linear-gradient(to top left, transparent 49.5%, var(--line) 50%, transparent 50.5%);
+    }
+    .envelope.opening .flap-hide { opacity: 0; }
+    .to {
+      position: absolute;
+      bottom: 18px;
+      left: 0; right: 0;
+      text-align: center;
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.04em;
+      z-index: 3;
+    }
+
+    .code-box {
+      margin-top: 44px;
+      animation: fadeUp 0.9s ease 0.3s both;
+    }
+    .code-box label {
+      display: block;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .row {
+      display: flex;
+      border-bottom: 1px solid var(--ink);
+    }
+    .row input {
+      flex: 1;
+      min-width: 0;
+      font: inherit;
+      font-size: 1.05rem;
+      letter-spacing: 0.2em;
+      text-align: center;
+      padding: 10px 0;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      outline: none;
+    }
+    .row input::placeholder { color: #c4c4c4; letter-spacing: 0.04em; }
+    .row button {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 0 4px 0 12px;
+      border: none;
+      background: none;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .error {
+      min-height: 1.5em;
+      margin-top: 14px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .shake { animation: shake 0.45s ease; }
+
+    /* ---------- Letter ---------- */
+    .letter { opacity: 0; transform: translateY(24px); }
+    body.show-letter #gate { display: none; }
+    body.show-letter .letter {
+      opacity: 1;
+      transform: none;
+      transition: opacity 0.8s ease 0.2s, transform 0.9s cubic-bezier(.2,.8,.2,1) 0.2s;
+    }
+    .back {
+      font: inherit;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 40px;
+      display: inline-block;
+      transition: color 0.2s ease;
+    }
+    .back:hover { color: var(--ink); }
+    .letter h1 {
+      font-size: 1.15rem;
+      font-weight: 500;
+      margin-bottom: 26px;
+    }
+    .letter p {
+      font-size: 0.98rem;
+      margin-bottom: 16px;
+      opacity: 0;
+    }
+    body.show-letter .letter p { animation: fadeUp 0.7s ease both; }
+    body.show-letter .letter p:nth-of-type(1) { animation-delay: 0.6s; }
+    body.show-letter .letter p:nth-of-type(2) { animation-delay: 0.9s; }
+    body.show-letter .letter p:nth-of-type(3) { animation-delay: 1.2s; }
+    body.show-letter .letter p:nth-of-type(4) { animation-delay: 1.5s; }
+    .sign {
+      margin-top: 36px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      opacity: 0;
+    }
+    body.show-letter .sign { animation: fadeUp 0.7s ease 1.8s both; }
+    .footer {
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #bdbdbd;
+      margin-top: 56px;
+    }
+
+    /* ---------- Modal (wrong code) ---------- */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0s 0.3s;
+      z-index: 10;
+    }
+    .modal.open {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.3s ease, visibility 0s;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 320px;
+      background: var(--bg);
+      border: 1px solid var(--ink);
+      padding: 28px 24px 24px;
+      text-align: center;
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.35s cubic-bezier(.2,.8,.2,1);
+    }
+    .modal.open .modal-card { transform: none; }
+    .modal-card h2 {
+      font-size: 1.05rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .modal-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .modal-card button {
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 10px 28px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--bg);
+      cursor: pointer;
+    }
+
+    /* ---------- Animations ---------- */
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(3px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .letter { opacity: 1; transform: none; }
+      .letter p, .sign { opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+
+    <div class="view" id="gate">
+      <p class="eyebrow">Graduation 2569</p>
+
+      <section class="envelope" id="envelope" aria-label="ซองจดหมาย">
+        <svg class="flap" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 100,0 50,50"/></svg>
+        
+      </section>
+
+      <form class="code-box" id="form" autocomplete="off">
+        <label for="code">ใส่รหัสที่อยู่ในซองจดหมาย</label>
+        <div class="row" id="inputRow">
+          <input id="code" type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="รหัส" maxlength="20">
+          <button type="submit">เปิด</button>
+        </div>
+        <p class="error" id="error" role="alert"></p>
+      </form>
+    </div>
+
+    <div class="view letter" id="letter">
+      <button class="back" id="back" type="button">← กลับไปใส่รหัส</button>
+      <h1 id="title"></h1>
+      <div id="body"></div>
+      <p class="sign" id="sign"></p>
+    </div>
+
+    <p class="footer">Demo</p>
+
+    <div class="modal" id="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <h2 id="modalTitle">รหัสไม่ถูกต้อง</h2>
+        <p>ไม่สามารถเปิดดูข้อความข้างในได้ ลองตรวจรหัสในซองจดหมายอีกครั้งนะ</p>
+        <button type="button" id="modalClose">ปิด</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // รหัส → จดหมาย (แต่ละรหัสมีข้อความต่างกัน)
+    const LETTERS = {
+      "SUEB7K2Q": {
+        title: "ถึงสืบ",
+        paragraphs: [
+          "สวัสดีจากทิว ถึง สืบ",
+          "ถ้าได้อ่านจดหมายฉบับนี้ แสดงว่าถึงเวลาอันสมควรแล้ว ขอแสดงความยินดีกับพี่บัณฑิตจบใหม่ด้วยนะ กว่าจะผ่านมาได้ก็เจออะไรมาเยอะมาก โปรเจกต์แก้ไม่รู้กี่รอบ สอบหลายวิชาที่ยากมากๆ แต่สืบก็ผ่านมาได้ ถือว่าสุดยอดมากเลย",
+          "สืบเป็นคนแรกที่ทักมาหาแล้วเราก็ได้คุยกัน เรายังจำได้ว่าตอนนั้นสืบมาถามเรื่องหาหอพักตอนปี 1 แล้วหลังจากนั้นถึงเริ่มสนิทกันจริงๆ ในช่วงปี 1 เทอม 2",
+          "พอได้อยู่ด้วยกัน เรารู้สึกว่านี่แหละคือเพื่อนจริงๆ ในมหาลัย กลุ่มแรกของเรามีกัน 3 คน คือเรา แจน และสืบ ทุกวันที่ไปเรียน ถ้าได้ไปกับเพื่อนสามคนนี้ก็รู้สึกอยากมาเรียนทุกครั้ง พอแจนย้ายไปเรียนสาขาอื่น ช่วงปี 2 เทอม 2 ก็มีเพื่อนใหม่เข้ามาอีก 2 คน คือปุยกับแฮม กลุ่มเล็กๆ ของเราเลยกลายเป็นกลุ่ม 4 คน เป็นช่วงเวลาที่ดีมาก ได้ลองทำอะไรใหม่ๆ เยอะ ทั้งไปร้องคาราโอเกะ ไปเที่ยวห้าง ออกไปกินข้าวตอนกลางคืน หรือแม้แต่ติวกันจนไม่ได้นอน ทุกอย่างกลายเป็นความทรงจำที่ดี และเราคิดถึงอยู่เสมอ",
+          "อนาคตข้างหน้าสืบอาจต้องเจออะไรอีกเยอะ แต่ไม่ว่าจะเจออะไร ขอให้ผ่านมันไปให้ได้ ไม่ว่าจะหนักหรือเบา ด้วยความพยายามที่สืบมี เราเชื่อว่าสืบผ่านไปได้แน่นอน ทำงานให้เต็มที่ พักให้สมกับที่เหนื่อย และมีความสุขในทุกๆ วันนะ ถ้าคิดถึงก็ทักมาคุยกันได้ตลอดเลย"
+        ],
+        sign: "ด้วยรักและคิดถึง ทิว"
+      },
+      "HAM9XT4P": {
+        title: "ถึงแฮม",
+        paragraphs: [
+          "สวัสดีจากทิว ถึง แฮม",
+          "ถ้าได้อ่านจดหมายฉบับนี้ แสดงว่าถึงเวลาอันสมควรแล้ว ขอแสดงความยินดีกับบัณฑิตจบใหม่ด้วยนะ กว่าจะผ่านมาได้ก็เจออะไรมาเยอะมาก โปรเจกต์แก้ไม่รู้กี่รอบ สอบหลายวิชาที่ยากมากๆ แต่แฮมก็ผ่านมาได้ ถือว่าสุดยอดมากเลย",
+          "เรารู้จักแฮมตั้งแต่ปี 1 แต่ตอนนั้นยังไม่ค่อยได้คุยกันเท่าไหร่ จนมาถึงช่วงปี 2 เทอม 2 เราถึงได้เริ่มสนิทกันจริงๆ ตอนนั้นกลุ่มเรามีกัน 4 คน คือเรา สืบ ปุย และแฮม ทุกวันที่ไปเรียน ถ้าได้ไปกับเพื่อนกลุ่มนี้ก็รู้สึกอยากมาเรียนทุกครั้ง เป็นช่วงเวลาที่ดีมาก ได้ลองทำอะไรใหม่ๆ เยอะ ทั้งไปร้องคาราโอเกะ ไปเที่ยวห้าง ออกไปกินข้าวตอนกลางคืน และติวกันจนไม่ได้นอน ทั้งที่เพิ่งมาสนิทกันตอนครึ่งทางของมหาลัย แต่ทุกอย่างกลายเป็นความทรงจำที่ดี และเราคิดถึงอยู่เสมอ",
+          "อนาคตข้างหน้าแฮมอาจต้องเจออะไรอีกเยอะ บางวันอาจเหนื่อย บางวันอาจไม่เป็นอย่างที่หวัง แต่ขอให้ใจดีกับตัวเองไว้นะ ไม่ต้องรีบเก่งหรือรีบสำเร็จทุกอย่าง เราเชื่อว่าแฮมไปได้ดีในแบบของตัวเองแน่นอน ขอให้มีความสุขในทุกๆ วัน ถ้าคิดถึงก็ทักมาคุยกันได้ตลอดเลย"
+        ],
+        sign: "ด้วยรักและคิดถึง ทิว"
+      }
+    };
+
+    const OLD_LETTERS = {
+      "123456789": {
+        title: "ถึงสืบ",
+        paragraphs: [
+          "วันนี้เป็นวันที่เราทุกคนรอมานาน ขอบคุณที่อยู่ข้างกันมาตลอด ทั้งตอนที่สนุก ตอนที่เหนื่อย และตอนที่ท้อ",
+          "ขอให้ก้าวต่อไปของเธอสดใส มีคนรักคอยดูแล และได้ทำสิ่งที่รักอย่างเต็มที่",
+          "เราจะคิดถึงเสมอ",
+          "ขอบใจมากนะ"
+        ],
+        sign: "จากเพื่อนของเธอ"
+      },
+      "987654321": {
+        title: "ถึงแฮม",
+        paragraphs: [
+          "จำได้ไหมตอนที่เราสองคนนั่งทำงานดึกๆ ด้วยกัน ตอนนั้นเหนื่อยมาก แต่ก็สนุกที่ได้มีเธออยู่ข้างๆ",
+          "ขอบคุณที่เป็นคนที่คอยช่วยเหลือและให้กำลังใจเราเสมอ ไม่ว่าจะเรื่องเรียนหรือเรื่องชีวิต",
+          "ขอให้เธอเดินไปถึงทุกอย่างที่ฝันไว้ เราเชื่อว่าเธอทำได้",
+          "รักนะ"
+        ],
+        sign: "จากเพื่อนที่รักเธอ"
+      }
+    };
+
+    const gate = document.getElementById("gate");
+    const form = document.getElementById("form");
+    const input = document.getElementById("code");
+    const error = document.getElementById("error");
+    const inputRow = document.getElementById("inputRow");
+    const envelope = document.getElementById("envelope");
+    const back = document.getElementById("back");
+
+    function renderLetter(data) {
+      document.getElementById("title").textContent = data.title;
+      const body = document.getElementById("body");
+      body.innerHTML = "";
+      data.paragraphs.forEach(text => {
+        const p = document.createElement("p");
+        p.textContent = text;
+        body.appendChild(p);
+      });
+      document.getElementById("sign").textContent = data.sign;
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const code = input.value.trim();
+      const letter = LETTERS[code.replace(/[\s-]/g, "").toUpperCase()];
+
+      if (letter) {
+        error.textContent = "";
+        renderLetter(letter);
+        envelope.classList.add("opening");
+        setTimeout(() => document.body.classList.add("show-letter"), 1100);
+      } else {
+        showModal();
+        inputRow.classList.remove("shake");
+        void inputRow.offsetWidth;
+        inputRow.classList.add("shake");
+        input.select();
+      }
+    });
+
+    const modal = document.getElementById("modal");
+    const modalClose = document.getElementById("modalClose");
+
+    function showModal() {
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      modalClose.focus();
+    }
+
+    function hideModal() {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      input.select();
+    }
+
+    modalClose.addEventListener("click", hideModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) hideModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("open")) hideModal();
+    });
+
+    back.addEventListener("click", () => {
+      document.body.classList.remove("show-letter");
+      envelope.classList.remove("opening");
+      input.value = "";
+      error.textContent = "";
+      setTimeout(() => input.focus({ preventScroll: true }), 500);
+    });
+  </script>
+</body>
+</html>
